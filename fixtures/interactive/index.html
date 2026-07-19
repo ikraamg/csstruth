@@ -18,6 +18,11 @@ body { height: 2000px; }
 #fold-btn.wide { width: 400px; }
 #top-link { display: none; position: fixed; top: 0; right: 0; width: 16px; height: 16px; overflow: hidden; }
 #top-link.show { display: block; }
+/* a full-size neighbour that shares #top-link's scroll-toggle, so the 16x16 back-to-top link
+   is CROWDED (still flags under the 2.5.8 spacing rule); hidden otherwise, so the fixture's
+   non-scroll tests are untouched. */
+#top-link-neighbor { display: none; position: fixed; top: 0; right: 16px; width: 32px; height: 32px; }
+#top-link-neighbor.show { display: block; }
 </style></head><body>
 <div class="wrap">
   <button id="menu-btn">Menu</button>
@@ -37,6 +42,7 @@ body { height: 2000px; }
 <div id="section">Section content</div>
 <div class="wrap"><button id="fold-btn">Fold</button></div>
 <a id="top-link" href="#top" aria-label="Back to top"></a>
+<button id="top-link-neighbor" aria-label="filler">n</button>
 <script>
 document.getElementById('menu-btn').addEventListener('click', function () {
   document.getElementById('menu').classList.toggle('open')
@@ -69,7 +75,9 @@ document.getElementById('fold-btn').addEventListener('click', function () {
   this.classList.add('wide')
 })
 window.addEventListener('scroll', function () {
-  document.getElementById('top-link').classList.toggle('show', window.scrollY > 400)
+  var show = window.scrollY > 400
+  document.getElementById('top-link').classList.toggle('show', show)
+  document.getElementById('top-link-neighbor').classList.toggle('show', show)
 })
 </script>
 </body></html>

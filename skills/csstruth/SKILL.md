@@ -99,8 +99,10 @@ internals, sr-only controls (the visible label is measured instead), empty
 async placeholders, deliberately-displaced children (negative margin / a
 translating transform / positioned-with-offset), a child that escaped its own
 container and lapped a cousin (reported as the child's parent-bleed, not a
-sibling overlap), and a text link inline in a sentence (WCAG 2.5.8). For any
-OTHER intentional pattern (animated counters, marquees), add
+sibling overlap), a text link inline in a sentence, and a small tap target with
+enough spacing around it — a 24px circle centred on it clears every adjacent
+target (both are WCAG 2.5.8 exceptions, so only a CROWDED small target flags).
+For any OTHER intentional pattern (animated counters, marquees), add
 `data-csstruth-ignore` to that element rather than arguing with the check.
 
 ## Adopting on a page that isn't clean yet — baselines

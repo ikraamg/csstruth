@@ -39,10 +39,12 @@ the exemptions are deliberate, not laziness, and each is tagged `field #N` /
   sr-only, empty async placeholders (`isPlaceholderOverlap`), and a descendant
   that escaped an intermediate container and lapped a cousin
   (`escapesIntermediateContainer` — parent-bleed owns that defect).
-- **tap-target** — sub-24px interactive element. Measures an input's `<label>`
-  not the sr-only input; exempts a text link inline in a sentence (WCAG 2.5.8 —
-  requires its own text, display:inline, and real parent text — an icon-only link
-  still flags).
+- **tap-target** — sub-24px interactive element, flagged only when CROWDED
+  (WCAG 2.5.8 spacing: `crowded()` centres a 24px circle on it and checks it
+  clears every adjacent target — a lone or well-spaced small target is exempt).
+  Measures an input's `<label>` not the sr-only input; also exempts a text link
+  inline in a sentence (its own text + display:inline + real parent text — an
+  icon-only link still flags).
 
 `findNode` (tree.ts) resolves a compound selector (tag + #id + class subset) for
 layout scoping; `escapeCssSelector` (explain.ts) lets Tailwind selectors round-trip

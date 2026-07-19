@@ -498,7 +498,9 @@ function serveMutatedHover() {
   writeFileSync(join(workDir, 'index.html'),
     '<!doctype html><html><head><link rel="stylesheet" href="main.css"></head><body>' +
     '<div class="rail"><a class="cta" href="#">Click</a></div>' +
-    '<button style="width:10px;height:10px;display:block">x</button>' +
+    // the 10x10 button sits beside a full-size link, so it stays crowded and flags (2.5.8)
+    '<button style="width:10px;height:10px;display:inline-block">x</button>' +
+    '<a href="#" style="width:40px;height:40px;display:inline-block">o</a>' +
     '</body></html>')
   return serveFixtures(workDir)
 }

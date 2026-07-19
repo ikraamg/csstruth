@@ -106,3 +106,11 @@ test('tap-target: an inline link inside a sentence is exempt, a standalone one i
   // an icon-only inline link (no own text) is not line-height-constrained — still flagged
   expect(vs.some((v) => v.selector.includes('icon-link'))).toBe(true)
 })
+
+// WCAG 2.5.8 spacing exception: a small target flags only when crowded — a well-spaced one is fine.
+test('tap-target: a crowded small target flags, a well-spaced one is exempt (2.5.8 spacing)', async () => {
+  const vs = (await violationsFor('/tap-spacing/index.html')).filter((v) => v.rule === 'tap-target')
+  expect(vs.some((v) => v.selector.includes('crowd-1'))).toBe(true)
+  expect(vs.some((v) => v.selector.includes('crowd-2'))).toBe(true)
+  expect(vs.some((v) => v.selector.includes('spaced'))).toBe(false)
+})

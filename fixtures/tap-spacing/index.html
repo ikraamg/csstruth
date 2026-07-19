@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+* { margin: 0; padding: 0; }
+a { display: block; width: 16px; height: 16px; background: teal; }
+</style></head><body>
+<!-- crowded: two 16x16 icon links only 4px apart — their 24px circles collide, so both flag -->
+<div style="display:flex; gap:4px"><a class="crowd-1" href="#"></a><a class="crowd-2" href="#"></a></div>
+<!-- well-spaced: a 16x16 link 40px clear of any other target — WCAG 2.5.8 spacing exception, exempt -->
+<div style="margin:40px 0"><a class="spaced" href="#"></a></div>
+</body></html>

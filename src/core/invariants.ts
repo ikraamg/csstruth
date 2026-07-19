@@ -375,8 +375,34 @@ function overlap(tree: BuiltTree, out: Violation[], ctx: Ctx): void {
   }
 }
 
+const boxContains = (a: Box, b: Box): boolean =>
+  b.x >= a.x && b.y >= a.y && b.x + b.w <= a.x + a.w && b.y + b.h <= a.y + a.h
+
+// WCAG 2.5.8 spacing exception: centre a 24px-diameter circle on the target; it's only a bug if
+// that circle collides with another target — its border box, or (when that target is itself
+// undersized) its own 24px circle. So a lone or well-spaced small target is fine to tap and is
+// exempt; only a CROWDED small target flags. Nested targets (rare, invalid HTML) don't crowd.
+function crowded(box: Box, targets: Array<{ box: Box }>): boolean {
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2
+  for (const { box: u } of targets) {
+    if (u === box || boxContains(box, u) || boxContains(u, box)) continue
+    let gap: number
+    if (u.w < 24 || u.h < 24) {
+      gap = Math.hypot(cx - (u.x + u.w / 2), cy - (u.y + u.h / 2)) - 24 // two 24px circles
+    } else {
+      const nx = Math.max(u.x, Math.min(cx, u.x + u.w)), ny = Math.max(u.y, Math.min(cy, u.y + u.h))
+      gap = Math.hypot(cx - nx, cy - ny) - 12 // circle vs the neighbour's border box
+    }
+    if (gap < 0) return true
+  }
+  return false
+}
+
 function tapTargets(tree: BuiltTree, out: Violation[], ctx: Ctx): void {
   const labels = buildLabelIndex(tree)
+  // Pass 1: collect the effective tap box of every real interactive target (after the inline,
+  // sr-only, and input-label exemptions) — the spacing check in pass 2 needs every target's box.
+  const targets: Array<{ n: LayoutNode; box: Box }> = []
   walk(tree.root, (n, parent) => {
     if (ctx.ignored(n) || !ctx.visible(n) || !INTERACTIVE.has(n.tag)) return
     // WCAG 2.5.8 inline exception: a TEXT link inside a sentence is size-constrained by the
@@ -402,10 +428,14 @@ function tapTargets(tree: BuiltTree, out: Violation[], ctx: Ctx): void {
         box = eff
       } else if (isSrOnly(n)) return
     } else if (isSrOnly(n)) return
-    if (box.w > 0 && box.h > 0 && (box.w < 24 || box.h < 24)) {
-      report(out, n, 'tap-target', `interactive ${selectorOf(n)} is ${box.w}x${box.h}px — below the 24px minimum tap target`, `TAP:${box.w}x${box.h}`)
-    }
+    if (box.w > 0 && box.h > 0) targets.push({ n, box })
   })
+  // Pass 2: an undersized target is only a bug when it's crowded (WCAG 2.5.8 spacing above).
+  for (const { n, box } of targets) {
+    if (box.w >= 24 && box.h >= 24) continue
+    if (!crowded(box, targets)) continue
+    report(out, n, 'tap-target', `interactive ${selectorOf(n)} is ${box.w}x${box.h}px and within 24px of an adjacent target — below the WCAG 2.5.8 minimum`, `TAP:${box.w}x${box.h}`)
+  }
 }
 
 const CHECKS: Array<(tree: BuiltTree, out: Violation[], ctx: Ctx) => void> = [

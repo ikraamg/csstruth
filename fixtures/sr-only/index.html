@@ -28,6 +28,11 @@
 
 <span class="sr-only sr-span">This text is far longer than the 1px clipped box could ever visibly contain</span>
 
-<label class="wrap"><input type="checkbox" class="sr-only peer"><div class="wrap-toggle-small"></div></label>
+<!-- the too-small wrapping toggle sits 4px from a full-size button, so it's crowded and still
+     flags under the 2.5.8 spacing rule — keeping this a test of the wrapping-label measurement -->
+<div style="display:flex; gap:4px; align-items:flex-start">
+  <label class="wrap"><input type="checkbox" class="sr-only peer"><div class="wrap-toggle-small"></div></label>
+  <button style="width:40px;height:40px">x</button>
+</div>
 <label class="wrap"><input type="checkbox" class="sr-only peer"><div class="wrap-toggle-ok"></div></label>
 </body></html>
